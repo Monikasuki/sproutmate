@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阳台小番茄 · 28 天不死苗挑战</title>
+<style>
+  :root{
+    --bg:#fdf6ec; --card:#ffffff; --ink:#4a4437; --soft:#8a8272;
+    --green:#6fae6a; --green-d:#4e8b4a; --tomato:#e86a5e; --sun:#f5b84c;
+    --blue:#7fb2d9; --line:#efe4d3; --danger:#d96a5f;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink); min-height:100vh;
+    background-image:radial-gradient(circle at 15% 20%, #fff7e6 0, transparent 40%),
+                     radial-gradient(circle at 85% 80%, #eef6e6 0, transparent 45%);
+  }
+  .screen{display:none; max-width:1060px; margin:0 auto; padding:28px 20px 60px;}
+  .screen.active{display:block; animation:fadeIn .5s ease;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
+
+  h1{font-size:34px; letter-spacing:2px;}
+  .sub{color:var(--soft); margin-top:10px; line-height:1.8;}
+  .btn{
+    display:inline-block; border:none; cursor:pointer; font-family:inherit;
+    background:var(--green); color:#fff; font-size:17px; padding:13px 34px;
+    border-radius:999px; box-shadow:0 4px 0 var(--green-d); transition:.15s;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn:active{transform:translateY(2px); box-shadow:0 1px 0 var(--green-d);}
+  .btn.ghost{background:#fff; color:var(--green-d); border:2px solid var(--green); box-shadow:none;}
+  .btn.small{font-size:14px; padding:8px 18px;}
+  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none;}
+
+  /* ---------- start ---------- */
+  #screen-start{text-align:center; padding-top:70px;}
+  .story{max-width:560px; margin:26px auto 34px; background:var(--card); border-radius:20px;
+    padding:26px 30px; line-height:2; box-shadow:0 8px 24px rgba(190,160,110,.15); text-align:left;}
+  .story b{color:var(--green-d);}
+
+  /* ---------- config ---------- */
+  .cfg-title{font-size:22px; margin:34px 0 14px;}
+  .cards{display:flex; gap:14px; flex-wrap:wrap;}
+  .card{
+    flex:1; min-width:130px; background:var(--card); border:3px solid transparent; border-radius:18px;
+    padding:20px 16px; text-align:center; cursor:pointer; transition:.15s;
+    box-shadow:0 6px 16px rgba(190,160,110,.12);
+  }
+  .card:hover{transform:translateY(-3px);}
+  .card.sel{border-color:var(--green); background:#f3f9ef;}
+  .card .ico{font-size:30px; line-height:1.4;}
+  .card .name{font-size:17px; font-weight:700; margin-top:6px;}
+  .card .desc{font-size:12.5px; color:var(--soft); margin-top:6px; line-height:1.6;}
+
+  /* ---------- game layout ---------- */
+  .topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;}
+  .topbar .day-pill{background:var(--card); border-radius:999px; padding:8px 20px; font-weight:700;
+    box-shadow:0 4px 12px rgba(190,160,110,.15);}
+  .topbar .day-pill em{font-style:normal; color:var(--tomato); font-size:20px;}
+  .grid{display:grid; grid-template-columns:340px 1fr; gap:18px; align-items:start;}
+  @media (max-width:860px){ .grid{grid-template-columns:1fr;} }
+
+  .panel{background:var(--card); border-radius:20px; padding:18px; box-shadow:0 8px 24px rgba(190,160,110,.14);}
+  .panel h3{font-size:16px; margin-bottom:12px; color:var(--soft); font-weight:600;}
+
+  /* plant */
+  .balcony{background:linear-gradient(#cfe8f5 0 62%, #e9d9bd 62% 66%, #f7ecd9 66%); border-radius:16px;
+    padding:14px 10px 6px; text-align:center; position:relative; overflow:hidden;}
+  .weather-tag{position:absolute; top:10px; left:12px; background:rgba(255,255,255,.85); border-radius:999px;
+    padding:4px 12px; font-size:13px; font-weight:700;}
+  .health-mood{position:absolute; top:10px; right:12px; background:rgba(255,255,255,.85); border-radius:999px;
+    padding:4px 12px; font-size:13px;}
+  #plant-box svg{width:100%; max-width:250px; height:auto; transition:transform .4s;}
+  .stat{margin-top:12px;}
+  .stat .lab{display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;}
+  .bar{height:10px; background:#f1e7d6; border-radius:99px; overflow:hidden;}
+  .bar i{display:block; height:100%; border-radius:99px; transition:width .5s ease;}
+  .bar.water i{background:var(--blue);} .bar.nutri i{background:var(--sun);} .bar.hp i{background:var(--green);}
+  .ap-info{margin-top:12px; font-size:13px; color:var(--soft); text-align:center;}
+  .ap-info b{color:var(--tomato); font-size:16px;}
+
+  .actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+  .act{flex:1 1 45%; border:2px solid var(--line); background:#fffdf8; border-radius:14px; padding:10px;
+    font-size:14px; cursor:pointer; transition:.15s; font-family:inherit; color:var(--ink);}
+  .act:hover:not(:disabled){border-color:var(--green); background:#f3f9ef;}
+  .act:disabled{opacity:.4; cursor:not-allowed;}
+  .act small{display:block; color:var(--soft); font-size:11.5px; margin-top:2px;}
+  #next-day{width:100%; margin-top:12px;}
+
+  /* calendar */
+  .cal{display:grid; grid-template-columns:repeat(7,1fr); gap:8px;}
+  .cell{aspect-ratio:1; border-radius:12px; background:#fbf5ea; border:2px solid var(--line);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer;
+    font-size:13px; transition:.15s; position:relative;}
+  .cell:hover{transform:scale(1.05);}
+  .cell .d{font-weight:700; font-size:15px;}
+  .cell .w{font-size:11px; color:var(--soft);}
+  .cell.today{border-color:var(--tomato); background:#fff3ef; box-shadow:0 0 0 3px rgba(232,106,94,.15);}
+  .cell.future{opacity:.45; cursor:not-allowed;}
+  .cell.future:hover{transform:none;}
+  .cell.done{background:#f0f7ec; border-color:#d5e6cd;}
+  .dot{position:absolute; top:5px; right:5px; width:8px; height:8px; border-radius:50%;}
+  .dot.bad{background:var(--danger);} .dot.ok{background:var(--green);}
+  .week-label{display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-bottom:6px;
+    font-size:12px; color:var(--soft); text-align:center;}
+
+  .log{max-height:230px; overflow:auto; font-size:13.5px; line-height:1.9;}
+  .log p{padding:3px 0; border-bottom:1px dashed var(--line);}
+  .log p:last-child{border:none;}
+  .log .bad{color:var(--danger);} .log .good{color:var(--green-d);} .log .ai{color:#5a7fb0;}
+
+  /* ---------- transition overlay ---------- */
+  #overlay{position:fixed; inset:0; background:rgba(253,246,236,.96); display:none; z-index:50;
+    align-items:center; justify-content:center; flex-direction:column;}
+  #overlay.show{display:flex;}
+  .sky{width:280px; height:120px; position:relative; overflow:hidden; border-radius:20px;
+    background:linear-gradient(#a8d4ec, #dff0f8);}
+  .sun{position:absolute; width:46px; height:46px; border-radius:50%; background:var(--sun);
+    box-shadow:0 0 30px rgba(245,184,76,.8); bottom:-30px; left:20px; animation:sunrise 1.4s ease forwards;}
+  @keyframes sunrise{to{bottom:55px; left:120px;}}
+  .cloud{position:absolute; background:#fff; border-radius:99px; opacity:.9; animation:drift 3s linear infinite;}
+  @keyframes drift{from{transform:translateX(-90px);} to{transform:translateX(300px);}}
+  #overlay .txt{margin-top:22px; font-size:20px; font-weight:700; letter-spacing:1px;}
+  #overlay .txt em{font-style:normal; color:var(--tomato);}
+
+  /* ---------- chat modal ---------- */
+  #chat-mask{position:fixed; inset:0; background:rgba(74,68,55,.45); display:none; z-index:60;
+    align-items:center; justify-content:center; padding:16px;}
+  #chat-mask.show{display:flex;}
+  .chat{background:var(--bg); border-radius:22px; width:100%; max-width:520px; max-height:88vh;
+    display:flex; flex-direction:column; overflow:hidden; animation:pop .25s ease;}
+  @keyframes pop{from{transform:scale(.92); opacity:0;} to{transform:none; opacity:1;}}
+  .chat-head{background:var(--green); color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center;}
+  .chat-head .t{font-weight:700;}
+  .chat-head .x{cursor:pointer; font-size:20px; background:none; border:none; color:#fff;}
+  .chat-body{flex:1; overflow:auto; padding:16px; display:flex; flex-direction:column; gap:10px;}
+  .msg{max-width:85%; padding:10px 14px; border-radius:16px; font-size:14px; line-height:1.7; animation:fadeIn .3s;}
+  .msg.ai{background:#fff; border:1px solid var(--line); border-top-left-radius:4px; align-self:flex-start;}
+  .msg.me{background:var(--green); color:#fff; border-top-right-radius:4px; align-self:flex-end;}
+  .msg.scene{background:#fff6df; border:1px dashed var(--sun); align-self:stretch; max-width:100%; text-align:center;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; padding:0 16px 6px;}
+  .chip{border:2px solid var(--green); color:var(--green-d); background:#fff; border-radius:999px;
+    padding:7px 16px; font-size:13.5px; cursor:pointer; font-family:inherit; transition:.15s;}
+  .chip:hover{background:#f3f9ef;}
+  .opts{display:flex; flex-direction:column; gap:8px; padding:10px 16px 16px;}
+  .opt{border:2px solid var(--line); background:#fff; border-radius:14px; padding:11px 14px; font-size:14px;
+    cursor:pointer; text-align:left; font-family:inherit; color:var(--ink); transition:.15s;}
+  .opt:hover{border-color:var(--tomato); background:#fff6f3;}
+
+  /* ---------- end ---------- */
+  #screen-end{text-align:center; padding-top:60px;}
+  .end-card{max-width:520px; margin:24px auto; background:var(--card); border-radius:22px; padding:30px;
+    box-shadow:0 10px 30px rgba(190,160,110,.18); line-height:2;}
+  .end-grade{font-size:26px; font-weight:800; color:var(--tomato); margin:8px 0;}
+  .end-stats{display:flex; justify-content:space-around; margin:18px 0; font-size:14px; color:var(--soft);}
+  .end-stats b{display:block; font-size:22px; color:var(--ink);}
+
+  .toast{position:fixed; left:50%; bottom:30px; transform:translateX(-50%); background:var(--ink); color:#fff;
+    padding:10px 22px; border-radius:999px; font-size:14px; opacity:0; transition:.3s; z-index:80; pointer-events:none;}
+  .toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- ============ 开始 ============ -->
+<div class="screen active" id="screen-start">
+  <h1>阳台小番茄</h1>
+  <div class="sub">28 天不死苗挑战 · AI 种植伙伴陪练</div>
+  <div class="story">
+    你是一个有点社恐的宿舍党，第一次在阳台种下了一颗<b>小番茄</b>种子。<br>
+    未来 <b>28 天（4 周）</b>，光照、浇水、施肥全由你决定。<br>
+    黄叶了？蔫了？长虫了？别慌 —— 你的 <b>AI 种植伙伴</b> 随时在线，
+    问它「黄叶」「蔫了」，它会告诉你怎么办。<br><br>
+    目标只有一个：<b>别让它死，最好还能吃上果子。</b><br>
+    <span style="color:var(--soft); font-size:13px;">提示：每家阳台朝向不同，抄邻居作业是会死苗的。</span>
+  </div>
+  <button class="btn" onclick="go('screen-config')">开始种番茄</button>
+</div>
+
+<!-- ============ 配置 ============ -->
+<div class="screen" id="screen-config">
+  <h1 style="font-size:26px;">种之前，先回答两个问题</h1>
+  <div class="cfg-title">1. 你的阳台朝哪？（决定光照和水分蒸发）</div>
+  <div class="cards" id="ori-cards"></div>
+  <div class="cfg-title">2. 你每天愿意花多少时间打理？（决定每天可做的操作数）</div>
+  <div class="cards" id="time-cards"></div>
+  <div style="margin-top:36px;">
+    <button class="btn" id="begin-btn" disabled onclick="startGame()">种下种子</button>
+  </div>
+</div>
+
+<!-- ============ 主游戏 ============ -->
+<div class="screen" id="screen-game">
+  <div class="topbar">
+    <div class="day-pill">第 <em id="ui-day">1</em> / 28 天</div>
+    <div>
+      <button class="btn ghost small" onclick="openAsk()">问 AI 伙伴</button>
+      <button class="btn ghost small" onclick="neighbor()">看看邻居家</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <div class="balcony">
+          <span class="weather-tag" id="ui-weather">晴</span>
+          <span class="health-mood" id="ui-mood">状态不错</span>
+          <div id="plant-box"></div>
+        </div>
+        <div class="stat"><div class="lab"><span>土壤水分</span><span id="v-water">60</span></div><div class="bar water"><i id="b-water"></i></div></div>
+        <div class="stat"><div class="lab"><span>养分</span><span id="v-nutri">50</span></div><div class="bar nutri"><i id="b-nutri"></i></div></div>
+        <div class="stat"><div class="lab"><span>健康度</span><span id="v-hp">85</span></div><div class="bar hp"><i id="b-hp"></i></div></div>
+        <div class="ap-info">今日剩余行动力：<b id="ui-ap">2</b> 点</div>
+        <div class="actions" id="action-box"></div>
+        <button class="btn" id="next-day" onclick="endDay()">结束今天，进入明天</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h3>四周周历（点格子回顾任意一天）</h3>
+        <div class="week-label"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div class="cal" id="cal"></div>
+      </div>
+      <div class="panel" style="margin-top:16px;">
+        <h3 id="log-title">今天发生了什么</h3>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 结局 ============ -->
+<div class="screen" id="screen-end">
+  <h1>28 天挑战结束</h1>
+  <div class="end-card">
+    <div id="end-emoji" style="font-size:54px;" class="ico"></div>
+    <div class="end-grade" id="end-grade"></div>
+    <div id="end-text"></div>
+    <div class="end-stats">
+      <div><b id="end-hp">0</b>最终健康</div>
+      <div><b id="end-crisis">0</b>成功急救</div>
+      <div><b id="end-ask">0</b>提问次数</div>
+    </div>
+    <button class="btn" onclick="location.reload()">再种一次</button>
+  </div>
+</div>
+
+<!-- ============ 过场动画 ============ -->
+<div id="overlay">
+  <div class="sky">
+    <div class="cloud" style="width:70px;height:22px;top:20px;"></div>
+    <div class="cloud" style="width:50px;height:16px;top:52px;animation-duration:4s;"></div>
+    <div class="sun"></div>
+  </div>
+  <div class="txt" id="overlay-txt"></div>
+</div>
+
+<!-- ============ AI 对话 / 急救预演 ============ -->
+<div id="chat-mask">
+  <div class="chat">
+    <div class="chat-head"><span class="t" id="chat-title">AI 种植伙伴</span><button class="x" onclick="closeChat()">×</button></div>
+    <div class="chat-body" id="chat-body"></div>
+    <div class="chips" id="chat-chips"></div>
+    <div class="opts" id="chat-opts"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 数据 ================= */
+const ORIENT = {
+  '南': {evap:14, light:3, ico:'☀', desc:'光照最足，土干得快，最理想的番茄位'},
+  '东': {evap:10, light:2, ico:'◐', desc:'上午有阳光，温和好养'},
+  '西': {evap:12, light:2, ico:'◑', desc:'下午暴晒，夏天注意遮阴'},
+  '北': {evap:8,  light:1, ico:'☁', desc:'光照弱，容易徒长，要勤转盆'},
+};
+const TIMES = { '5 分钟':{ap:1, desc:'佛系养护，每天 1 个操作'}, '15 分钟':{ap:2, desc:'标准玩家，每天 2 个操作'}, '30 分钟':{ap:3, desc:'精耕细作，每天 3 个操作'} };
+const WEATHERS = [
+  {name:'晴', w:5, evapMod:0,  waterMod:0},
+  {name:'阴', w:3, evapMod:-3, waterMod:0},
+  {name:'小雨', w:2, evapMod:-6, waterMod:18, minDay:5},
+  {name:'高温', w:2, evapMod:12, waterMod:0, minDay:8},
+];
+const RULES = {
+  '黄叶': '黄叶一般是两个原因：浇水太多闷了根，或者缺氮肥。先摸土——土还湿就停水 2 天、松松土；土干又很久没施肥，就补一次薄肥。千万别搬去暴晒。',
+  '蔫了': '蔫了多半是缺水，也可能是正午晒狠了。早晚凉快时浇一次透水，避开中午的大太阳，几个小时内叶子应该能重新挺起来。',
+  '长虫': '叶背有红点、细网，多半是红蜘蛛。用清水冲叶背，再喷稀释的肥皂水（一滴洗洁精兑一瓶水），隔两天一次，别用手捏完就不管。',
+  '徒长': '茎又细又长、叶片间距大，是光照不足在"徒长"。把它挪到光线更好的位置，每天转转盆让各面均匀受光，浇水也减一点。',
+  '不开花': '只长叶不开花，通常是氮肥太多、光照不够。停一停肥，保证光照，适当掐掉底部老叶，花芽才会冒出来。',
+};
+const CRISIS = {
+  nian:  {sym:'蔫了', scene:'今早一看：叶片全都耷拉下来，土表发白干裂……',
+          options:[['立即早晚浇一次透水',true],['搬到正午太阳下猛晒',false],['赶紧施一把浓肥补补',false]],
+          good:'浇透水后几个小时，叶片重新挺起来了！', bad:'方法不对，苗看起来更蔫了……'},
+  huang: {sym:'黄叶', scene:'底部好几片叶子发黄，轻轻一碰就掉。',
+          options:[['停水 2 天 + 松土，之后补一次薄肥',true],['再浇一大杯水冲冲',false],['摘掉黄叶就不管了',false]],
+          good:'停水松土后，黄叶没有继续蔓延。', bad:'黄叶反而变多了……'},
+  chong: {sym:'长虫', scene:'叶背出现细密的红点和小虫，还有细细的丝网！',
+          options:[['清水冲叶背 + 喷稀释肥皂水',true],['捏死看到的就不管了',false],['多浇水把虫淹死',false]],
+          good:'冲洗加肥皂水，虫害被控制住了。', bad:'虫子好像更多了……'},
+  tu:    {sym:'徒长', scene:'茎又细又高、东倒西歪，叶片稀稀拉拉。',
+          options:[['挪到光照更好的位置，每天转盆',true],['多施肥让它长壮',false],['多浇水促进生长',false]],
+          good:'换到好位置后，新长的茎明显结实了。', bad:'苗继续又细又高地蹿……'},
+};
+const SYM_CHIPS = Object.keys(RULES);
+
+/* ================= 状态 ================= */
+let S = null;
+function newState(ori, min){
+  return {
+    day:1, ori, min, ap:TIMES[min].ap,
+    water:60, nutri:50, hp:85,
+    lowLight:0, usedActions:[], history:{}, viewDay:1,
+    crisisSaved:0, asks:0, weather:'晴', over:false,
+  };
+}
+
+/* ================= 画面切换 ================= */
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function toast(t){
+  const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 2200);
+}
+
+/* ================= 配置页 ================= */
+let selOri=null, selMin=null;
+(function initConfig(){
+  const oc=document.getElementById('ori-cards');
+  Object.entries(ORIENT).forEach(([k,v])=>{
+    const d=document.createElement('div'); d.className='card';
+    d.innerHTML=`<div class="ico">${v.ico}</div><div class="name">朝${k}</div><div class="desc">${v.desc}</div>`;
+    d.onclick=()=>{ selOri=k; oc.querySelectorAll('.card').forEach(c=>c.classList.remove('sel')); d.classList.add('sel'); checkReady(); };
+    oc.appendChild(d);
+  });
+  const tc=document.getElementById('time-cards');
+  Object.entries(TIMES).forEach(([k,v])=>{
+    const d=document.createElement('div'); d.className='card';
+    d.innerHTML=`<div class="ico" style="color:var(--green-d);font-weight:800;">${v.ap} 次/天</div><div class="name">${k}</div><div class="desc">${v.desc}</div>`;
+    d.onclick=()=>{ selMin=k; tc.querySelectorAll('.card').forEach(c=>c.classList.remove('sel')); d.classList.add('sel'); checkReady(); };
+    tc.appendChild(d);
+  });
+})();
+function checkReady(){ document.getElementById('begin-btn').disabled = !(selOri&&selMin); }
+
+/* ================= 游戏主流程 ================= */
+function startGame(){
+  S = newState(selOri, selMin);
+  rollWeather();
+  log(`种下小番茄种子。阳台朝${S.ori}，每天 ${S.min} 打理时间。`, 'good');
+  go('screen-game');
+  render();
+  setTimeout(()=>openChat(`嗨，我是你的 AI 种植伙伴小芽。接下来 28 天我会陪着你。先给种子浇一次透水吧，有任何状况随时问我"黄叶""蔫了""长虫"。`), 400);
+}
+
+function rollWeather(){
+  const pool = WEATHERS.filter(w=>!w.minDay || S.day>=w.minDay);
+  const total = pool.reduce((a,w)=>a+w.w,0);
+  let r=Math.random()*total;
+  for(const w of pool){ r-=w.w; if(r<=0){ S.weather=w.name; return; } }
+  S.weather='晴';
+}
+
+const ACTIONS = [
+  {id:'water', name:'浇水', desc:'水分 +22', can:()=>true,
+    run(){ S.water+=22; return S.water>88 ? '浇透了……水好像有点多。' : '浇了一次水，土壤湿润了。'; }},
+  {id:'feed', name:'施薄肥', desc:'养分 +18', can:()=>S.day>=6,
+    run(){ if(S.nutri>80){ S.hp-=8; return '肥太浓了，苗有点烧根！健康 -8。'; } S.nutri+=18; return '施了一次薄肥，叶子更绿了。'; }},
+  {id:'prune', name:'掐尖修剪', desc:'健康 +4', can:()=>S.day>=10,
+    run(){ S.hp=Math.min(100,S.hp+4); return '掐掉顶芽和底部老叶，株型更精神了。'; }},
+  {id:'turn', name:'转动花盆', desc:'受光均匀', can:()=>true,
+    run(){ S.lowLight=0; S.hp=Math.min(100,S.hp+2); return '转了个面，每一侧都能晒到太阳。'; }},
+  {id:'soil', name:'松土', desc:'水分+4 养分+4', can:()=>true,
+    run(){ S.water+=4; S.nutri+=4; return '给盆土松了松，根系呼吸顺畅。'; }},
+];
+
+function render(){
+  // 顶部
+  document.getElementById('ui-day').textContent=S.day;
+  document.getElementById('ui-weather').textContent='天气：'+S.weather;
+  document.getElementById('ui-mood').textContent = S.hp>=75?'状态不错':S.hp>=50?'有点疲惫':S.hp>0?'病恹恹的':'……';
+  // 数值
+  setBar('water',S.water); setBar('nutri',S.nutri); setBar('hp',S.hp);
+  document.getElementById('ui-ap').textContent=S.ap;
+  // 植物
+  document.getElementById('plant-box').innerHTML = plantSVG();
+  // 操作
+  const box=document.getElementById('action-box'); box.innerHTML='';
+  ACTIONS.forEach(a=>{
+    const b=document.createElement('button'); b.className='act';
+    b.innerHTML=`${a.name}<small>${a.desc}</small>`;
+    b.disabled = S.ap<=0 || !a.can() || S.usedActions.includes(a.id);
+    b.onclick=()=>doAction(a);
+    box.appendChild(b);
+  });
+  // 周历
+  const cal=document.getElementById('cal'); cal.innerHTML='';
+  for(let d=1;d<=28;d++){
+    const c=document.createElement('div'); c.className='cell';
+    const h=S.history[d];
+    if(d>S.day) c.classList.add('future');
+    if(d===S.day) c.classList.add('today');
+    if(d<S.day) c.classList.add('done');
+    c.innerHTML=`<span class="d">${d}</span><span class="w">${h?h.weather:(d===S.day?S.weather:'—')}</span>`;
+    if(h) c.innerHTML+=`<span class="dot ${h.crisis?'bad':'ok'}"></span>`;
+    c.onclick=()=>viewDay(d);
+    cal.appendChild(c);
+  }
+  renderLog(S.viewDay);
+}
+function setBar(k,v){
+  v=Math.max(0,Math.min(100,Math.round(v)));
+  document.getElementById('v-'+k).textContent=v;
+  document.getElementById('b-'+k).style.width=v+'%';
+}
+function viewDay(d){
+  if(d>S.day){ toast('这一天还没到来，先照顾好今天吧'); return; }
+  S.viewDay=d; renderLog(d);
+  document.getElementById('log-title').textContent = d===S.day ? '今天发生了什么' : `第 ${d} 天回顾`;
+}
+function renderLog(d){
+  const h=S.history[d];
+  const el=document.getElementById('log');
+  if(d===S.day && !h){ el.innerHTML = curLog.map(l=>`<p class="${l.cls||''}">${l.t}</p>`).join('') || '<p>新的一天开始了。</p>'; return; }
+  el.innerHTML = h ? h.logs.map(l=>`<p class="${l.cls||''}">${l.t}</p>`).join('') : '<p>这一天还没有记录。</p>';
+}
+
+let curLog=[];
+function log(t,cls){ curLog.push({t,cls}); renderLog(S?S.viewDay:1); }
+
+function doAction(a){
+  if(S.ap<=0) return;
+  S.ap--; S.usedActions.push(a.id);
+  const msg=a.run();
+  log(`${a.name}：${msg}`, msg.includes('-8')?'bad':'');
+  clampStats(); render();
+}
+function clampStats(){ S.water=Math.max(0,Math.min(100,S.water)); S.nutri=Math.max(0,Math.min(100,S.nutri)); S.hp=Math.max(0,Math.min(100,S.hp)); }
+
+function endDay(){
+  // 存档今天
+  S.history[S.day]={weather:S.weather, logs:[...curLog], crisis:false};
+  const ov=document.getElementById('overlay');
+  const sky=ov.querySelector('.sky'); sky.innerHTML=sky.innerHTML; // 重置过场动画
+  document.getElementById('overlay-txt').innerHTML=`第 <em>${S.day}</em> 天过去了…`;
+  ov.classList.add('show');
+
+  setTimeout(()=>{
+    overnight();
+    ov.classList.remove('show');
+    if(S.hp<=0){ endGame(false); return; }
+    if(S.day>28){ endGame(true); return; }
+    render();
+    if(pendingCrisis){ const c=pendingCrisis; pendingCrisis=null; setTimeout(()=>openCrisis(c), 350); }
+  }, 1500);
+}
+
+let pendingCrisis=null;
+function overnight(){
+  const o=ORIENT[S.ori];
+  const w=WEATHERS.find(x=>x.name===S.weather)||WEATHERS[0];
+  const newLogs=[...curLog]; curLog=[]; newLogs.push({t:`夜间：天气${S.weather}，水分自然消耗。`});
+  // 环境结算
+  S.water -= Math.max(3, o.evap + w.evapMod);
+  S.water += w.waterMod;
+  S.nutri -= 3;
+  // 光照影响
+  if(o.light>=3){ S.hp+=2; newLogs.push({t:'光照充足，苗很舒服。',cls:'good'}); }
+  else if(o.light===1){
+    S.lowLight++; S.hp-=3;
+    newLogs.push({t:'朝北光照不足，苗有点没精神。',cls:'bad'});
+  } else S.lowLight=0;
+  // 养护良好奖励
+  if(S.water>20&&S.water<82&&S.nutri>22&&S.nutri<88){ S.hp+=3; }
+  clampStats();
+  S.history[S.day].logs=newLogs;
+
+  // 新的一天
+  S.day++; S.ap=TIMES[S.min].ap; S.usedActions=[]; S.viewDay=S.day;
+  rollWeather();
+  log(`第 ${S.day} 天，天气：${S.weather}。`);
+
+  // 危机判定
+  if(S.day>=4 && S.hp>0){
+    if(S.water<=20) return crisis('nian','土壤干透了！');
+    if(S.water>=90) return crisis('huang','盆土积水，闷到根了！');
+    if(S.nutri<=15) return crisis('huang','养分耗尽，叶子开始发黄。');
+    if(S.lowLight>=3) return crisis('tu','连续多天光照不足。');
+    if(S.day>=10 && Math.random()<0.16) return crisis('chong','温暖干燥，红蜘蛛找上门了。');
+  }
+}
+function crisis(type,why){
+  pendingCrisis=type;
+  S.history[S.day-1].crisis=true;
+  log(`【警报】${why}`, 'bad');
+}
+
+/* ================= AI 对话 ================= */
+let chatMode='ask', chatCrisis=null, diagnosed=false;
+function openChat(greet){
+  chatMode='ask';
+  document.getElementById('chat-title').textContent='AI 种植伙伴 · 小芽';
+  document.querySelector('#chat-mask .x').style.display='';
+  const body=document.getElementById('chat-body'); body.innerHTML='';
+  document.getElementById('chat-opts').innerHTML='';
+  addMsg(greet||'我在呢。苗苗哪里不舒服？点击下方症状，或者想想最近的水肥光照，我来帮你分析。','ai');
+  renderChips();
+  document.getElementById('chat-mask').classList.add('show');
+}
+function openAsk(){ openChat(); }
+function openCrisis(type){
+  chatMode='crisis'; chatCrisis=type; diagnosed=false;
+  const c=CRISIS[type];
+  document.getElementById('chat-title').textContent='急救预演 · AI 会诊';
+  document.querySelector('#chat-mask .x').style.display='none';
+  const body=document.getElementById('chat-body'); body.innerHTML='';
+  document.getElementById('chat-opts').innerHTML='';
+  addMsg(c.scene, 'scene');
+  addMsg('别慌，先告诉我你观察到的症状是什么？选对了症状我才能给你准确的急救方案。','ai');
+  renderChips();
+  document.getElementById('chat-mask').classList.add('show');
+}
+function addMsg(t,cls){
+  const m=document.createElement('div'); m.className='msg '+cls; m.textContent=t;
+  document.getElementById('chat-body').appendChild(m);
+  const b=document.getElementById('chat-body'); b.scrollTop=b.scrollHeight;
+}
+function renderChips(){
+  const box=document.getElementById('chat-chips'); box.innerHTML='';
+  SYM_CHIPS.forEach(k=>{
+    const b=document.createElement('button'); b.className='chip'; b.textContent=k;
+    b.onclick=()=>askSymptom(k);
+    box.appendChild(b);
+  });
+}
+function askSymptom(k){
+  S.asks++;
+  addMsg(k+'怎么办？','me');
+  setTimeout(()=>{
+    addMsg(RULES[k],'ai');
+    if(chatMode==='crisis'){
+      if(CRISIS[chatCrisis].sym===k){
+        diagnosed=true;
+        setTimeout(()=>{ addMsg('根据描述，我判断就是这个原因。选一个处理方案吧：','ai'); renderOpts(); },500);
+      }else{
+        setTimeout(()=>addMsg('不过……结合刚才看到的现场，好像不是这个原因，再观察一下？','ai'),500);
+      }
+    }
+  },450);
+}
+function renderOpts(){
+  const c=CRISIS[chatCrisis];
+  const box=document.getElementById('chat-opts'); box.innerHTML='';
+  c.options.forEach(([t,ok])=>{
+    const b=document.createElement('button'); b.className='opt'; b.textContent=t;
+    b.onclick=()=>{
+      addMsg(t,'me');
+      box.innerHTML='';
+      setTimeout(()=>{
+        if(ok){ S.hp=Math.min(100,S.hp+12); S.crisisSaved++; log(`急救成功：${t}。健康 +12。`,'good'); addMsg(c.good+'（健康 +12）','ai'); }
+        else { S.hp=Math.max(0,S.hp-8); log(`急救失误：${t}。健康 -8。`,'bad'); addMsg(c.bad+'（健康 -8）','ai'); }
+        render();
+        setTimeout(()=>{ closeChat(); if(S.hp<=0) endGame(false); },1600);
+      },500);
+    };
+    box.appendChild(b);
+  });
+}
+function closeChat(){ document.getElementById('chat-mask').classList.remove('show'); }
+document.getElementById('chat-mask').addEventListener('click',e=>{ if(e.target.id==='chat-mask'&&chatMode==='ask') closeChat(); });
+
+function neighbor(){
+  const lines=[
+    '邻居是北阳台，天天猛浇水，苗已经烂根了……每家朝向不同，数据真不能抄。',
+    '隔壁朝南阳台 3 天浇一次水就疯长——但那是他家，你家蒸发量不一样。',
+    '邻居说"我从来不施肥"——可人家用的是营养土，你是园土，别学。',
+  ];
+  toast(lines[Math.floor(Math.random()*lines.length)]);
+}
+
+/* ================= 植物绘制 ================= */
+function stageOf(){
+  const d=S.day;
+  if(d<=3) return 0; if(d<=10) return 1; if(d<=17) return 2; if(d<=23) return 3; return 4;
+}
+function plantSVG(){
+  const st=stageOf();
+  const weak=S.hp<45;
+  const leaf = weak?'#a8a86a':'#5c9e57';
+  const leaf2= weak?'#b5b577':'#74b46e';
+  const stem = weak?'#8f9a5e':'#4e8b4a';
+  let g='';
+  if(st===0){
+    g=`<path d="M100 150 Q100 128 100 120" stroke="${stem}" stroke-width="4" fill="none" stroke-linecap="round"/>
+       <path d="M100 124 Q88 116 84 106 Q98 110 100 122" fill="${leaf2}"/>
+       <path d="M100 124 Q112 116 116 106 Q102 110 100 122" fill="${leaf}"/>`;
+  }else{
+    const h = st===1?52: st===2?78: 95;
+    g+=`<path d="M100 150 Q${98} ${150-h/2} 100 ${150-h}" stroke="${stem}" stroke-width="${st===1?4:6}" fill="none" stroke-linecap="round"/>`;
+    const n = st===1?2: st===2?3: 4;
+    for(let i=0;i<n;i++){
+      const y=142 - i*(h-14)/n;
+      const dir = i%2? -1:1;
+      const droop = weak?14:0;
+      g+=`<path d="M100 ${y} Q${100+dir*26} ${y-8+droop} ${100+dir*40} ${y+2+droop} Q${100+dir*22} ${y+10+droop} 100 ${y+4}" fill="${i%2?leaf:leaf2}"/>`;
+    }
+    if(st>=3){ // 花
+      g+=`<circle cx="118" cy="${150-h}" r="6" fill="#f6d95e"/><circle cx="86" cy="${150-h+12}" r="5.5" fill="#f6d95e"/>
+          <circle cx="118" cy="${150-h}" r="2" fill="#e8a83c"/><circle cx="86" cy="${150-h+12}" r="1.8" fill="#e8a83c"/>`;
+    }
+    if(st>=4){ // 果
+      const ripe=S.hp>=55;
+      const fc = ripe?'#e86a5e':'#8fbf6f';
+      g+=`<circle cx="120" cy="${150-h+16}" r="9" fill="${fc}"/><circle cx="84" cy="${150-h+30}" r="8" fill="${fc}"/>
+          <circle cx="112" cy="${150-h+38}" r="7" fill="${fc}"/>
+          <circle cx="117" cy="${150-h+13}" r="2.5" fill="rgba(255,255,255,.55)"/><circle cx="81" cy="${150-h+27}" r="2.2" fill="rgba(255,255,255,.55)"/>`;
+    }
+  }
+  return `<svg viewBox="0 0 200 200">
+    <ellipse cx="100" cy="186" rx="52" ry="8" fill="rgba(0,0,0,.08)"/>
+    <path d="M62 148 L138 148 L130 192 Q100 200 70 192 Z" fill="#d98e63"/>
+    <path d="M62 148 L138 148 L136 160 L64 160 Z" fill="#c67a50"/>
+    <ellipse cx="100" cy="148" rx="38" ry="6" fill="#8a6a4a"/>
+    ${g}
+  </svg>`;
+}
+
+/* ================= 结局 ================= */
+function endGame(alive){
+  S.over=true;
+  go('screen-end');
+  const g=document.getElementById('end-grade'), t=document.getElementById('end-text'), e=document.getElementById('end-emoji');
+  if(!alive){
+    e.innerHTML='<span style="color:#9a8f7a;">✿</span>'; g.textContent='苗死了……';
+    t.innerHTML='别难过，第一次种番茄 10 个里有 8 个失败。<br>回想一下：是水浇多了，还是忘了浇水？再来一次，问问 AI 伙伴。';
+  }else{
+    const st=stageOf();
+    if(S.hp>=80&&st===4){ e.innerHTML='<span style="color:var(--tomato);">● ● ●</span>'; g.textContent='丰收！阳台番茄自由'; t.innerHTML='红彤彤的果子挂满枝头。<br>你已经掌握了浇水、施肥和急救的节奏，隔壁宿舍都来取经了。'; }
+    else if(S.hp>=60&&st===4){ e.innerHTML='<span style="color:var(--tomato);">● ●</span>'; g.textContent='成功结果！'; t.innerHTML='虽然果子不多，但从种子到果实，你全靠自己种出来了。'; }
+    else if(S.hp>=40){ e.innerHTML='<span style="color:var(--green-d);">❀</span>'; g.textContent='勉强成活'; t.innerHTML='苗活下来了，但没能好好开花结果。<br>下次注意光照和水肥平衡，多问 AI 伙伴。'; }
+    else{ e.innerHTML='<span style="color:#b0a480;">❀</span>'; g.textContent='奄奄一息'; t.innerHTML='苗还活着，但状态很差。<br>28 天里它受了不少罪……复盘一下周历里的红色警报吧。'; }
+  }
+  document.getElementById('end-hp').textContent=Math.round(S.hp);
+  document.getElementById('end-crisis').textContent=S.crisisSaved;
+  document.getElementById('end-ask').textContent=S.asks;
+}
+</script>
+</body>
+</html>
